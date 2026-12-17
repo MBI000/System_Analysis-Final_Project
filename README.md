@@ -1309,7 +1309,7 @@ Steps marked `[REAL DATA REQUIRED]` describe behaviour not yet verified on this 
 | Postconditions | Lab VM is stopped or reset |
 | Source/Evidence | Owner statement of the planned lab. No implementation evidence |
 
-## UC-11 - Manage RAID Storage (Planned)
+## UC-11 - Redundant Array of Independent Disks (RAID Storage)
 
 | Field | Description |
 |---|---|
