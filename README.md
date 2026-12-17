@@ -1,6 +1,6 @@
 FILE: README.md
 
-# Homelab System Analysis & Design
+# HomeLab/Server System Analysis & Design
 
 A university System Analysis & Design (SAD) project whose subject is a **real personal homelab**. It is not an enterprise or production system.
 
