@@ -536,7 +536,7 @@ No `Backup` class is modelled: there is no evidence of a backup mechanism. Opera
 ```
 **Explanation:** a virtual machine is modelled separately from Container. Design only.
 
-## E. RAID storage (planned)
+## E. Redundant Array of Independent Disks(RAID Storage)
 ```text
 +----------------+  built into   +------------------+  provides    +----------------+
 | Disk           | 2..* -> 1     | RAIDArray        | 1 -> 1       | Storage        |
