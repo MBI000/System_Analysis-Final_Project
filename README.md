@@ -56,7 +56,7 @@ FILE: REVIEW.md
 
 # Project Review
 
-## 1. Requirements evidence
+## 1) Requirements evidence
 All evidence below is the author's record of the system. Attach command output to strengthen it.
 
 | ID | Evidence | Strength |
@@ -73,7 +73,7 @@ All evidence below is the author's record of the system. Attach command output t
 | FR-11 | Owner plan | None (planned) |
 | CON-01..04 | Hardware, OS, Docker, IP history | Observation |
 
-## 2. Missing real data (most important first)
+## 2) Missing real data (most important first)
 1. Test results: sign in and upload/download in Nextcloud; play a video in Jellyfin; upload a photo in Immich; reach each service through Tailscale from outside the LAN.
 2. Symptom, cause and fix for TR-01 to TR-05.
 3. Priority of FR-01 to FR-07.
@@ -91,7 +91,7 @@ All evidence below is the author's record of the system. Attach command output t
 
 13. RAID disks (count, size, connection), software used and which data each array holds.
 
-## 3. Consistency check
+## 3) Consistency check
 | Check | Result |
 |---|---|
 | Every FR maps to a use case | Yes, FR-01..11 to UC-01..11 |
@@ -102,7 +102,7 @@ All evidence below is the author's record of the system. Attach command output t
 | Fictional requirements | None added |
 | Unverified behaviour | Present in models, marked `[?]` or `[REAL DATA REQUIRED]` |
 
-## 4. Academic checklist
+## 4) Academic checklist
 "Present" means the artifact exists. Items with gaps still need the data in section 2.
 
 - [x] Requirements Gathering & Analysis
@@ -409,7 +409,7 @@ FILE: class-diagram/class-diagram.md
 
 Logical model of the system. Classes are concepts, not containers. `?` = `[REAL DATA REQUIRED]`.
 
-## A. Actors, server and network
+## A) Actors, server and network
 ```text
 +----------------------+
 | User                 |
@@ -445,7 +445,7 @@ Logical model of the system. Classes are concepts, not containers. `?` = `[REAL 
 ```
 **Explanation:** `^` is generalisation (inheritance); arrows are associations.
 
-## B. Services and data
+## B) Services and data
 ```text
                          +----------------------+
                          | Server (see A)       |
@@ -509,7 +509,7 @@ Logical model of the system. Classes are concepts, not containers. `?` = `[REAL 
 
 No `Backup` class is modelled: there is no evidence of a backup mechanism. Operations are logical behaviour, not source code written for this project.
 
-## C. Intrusion detection (planned)
+## C) Intrusion detection (planned)
 ```text
 +----------------+  probes   +----------------+  creates   +----------------+  reviewed by  +----------------+
 | Intruder       | 0..* -> 1 | DecoyHost      | 1 -> 0..*  | Alert          | 0..* -> 1     | Administrator  |
@@ -521,7 +521,7 @@ No `Backup` class is modelled: there is no evidence of a backup mechanism. Opera
 ```
 **Explanation:** Intruder is deliberately not a subclass of User, because it has no account or permissions.
 
-## D. Cybersecurity lab (planned)
+## D) Cybersecurity lab [planned]
 ```text
 +---------------+  hosts      +------------------+  uses        +----------------+
 | Server        | 1 -> 0..*   | LabVM            | 0..* -> 1    | LabNetwork     |
@@ -536,7 +536,7 @@ No `Backup` class is modelled: there is no evidence of a backup mechanism. Opera
 ```
 **Explanation:** a virtual machine is modelled separately from Container. Design only.
 
-## E. RAID storage (planned)
+## E)Redundant Array of Independent Disks(RAID storage) [planned]
 ```text
 +----------------+  built into   +------------------+  provides    +----------------+
 | Disk           | 2..* -> 1     | RAIDArray        | 1 -> 1       | Storage        |
@@ -779,7 +779,7 @@ RAID is not a backup: it does not protect against deletion, corruption or malwar
 | FR-10 | The system shall host virtual machines for cybersecurity practice labs (for example VulnHub images) | Owner plan | None yet | [REAL DATA REQUIRED] | Planned |
 | FR-11 | The system shall provide RAID 0 and RAID 1 storage arrays that the Administrator can monitor | Owner plan | None yet | [REAL DATA REQUIRED] | Planned |
 
-## 4. Non-Functional Requirements
+## 4) Non-Functional Requirements
 No measurable performance, security, availability or backup targets have been defined or measured.
 
 | Attribute | Target |
@@ -791,7 +791,7 @@ No measurable performance, security, availability or backup targets have been de
 
 Known limits on quality are listed as constraints in section 6.
 
-## 5. External Interface Requirements
+## 5) External Interface Requirements
 | Interface | Detail |
 |---|---|
 | SSH | Command line; port and authentication method `[REAL DATA REQUIRED]` |
@@ -802,7 +802,7 @@ Known limits on quality are listed as constraints in section 6.
 | Tailscale | Client devices `[REAL DATA REQUIRED]` |
 | Hardware/network | LAN `192.168.1.5`, router `192.168.1.1` |
 
-## 6. System Constraints
+## 6) System Constraints
 | ID | Constraint | Source |
 |---|---|---|
 | CON-01 | Runs on an HP T430 with 4 GB RAM, shared by all services | Hardware |
