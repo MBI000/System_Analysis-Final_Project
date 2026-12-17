@@ -42,7 +42,7 @@ Requirements were recovered from the existing implementation (system inspection,
 ## Implementation status
 - **Deployed:** Debian, SSH, CasaOS, Docker, Nextcloud, Jellyfin, Immich (4 containers), Tailscale.
 - **Not yet verified:** end-to-end user workflows (upload, playback, photo backup, remote access to each service).
-- **Planned, not implemented:** decoy host with alerts (FR-08, FR-09), modelled and labelled Planned. Other cybersecurity experimentation is not modelled.
+- **Planned, not implemented:** decoy host with alerts (FR-08, FR-09), modelled and labelled Planned. Also a virtual machine practice lab for VulnHub-style images (FR-10), and RAID 0 / RAID 1 storage (FR-11).
 
 ## Limitations
 - Items marked `[REAL DATA REQUIRED]` (in diagrams: `[?]`) are unknown or unverified.
@@ -69,6 +69,8 @@ All evidence below is the author's record of the system. Attach command output t
 | FR-06 | Immich v2.7.2, four containers | Deployment only |
 | FR-07 | Tailscale v1.98.3 | Installation only |
 | FR-08, FR-09 | Design model only | None (planned) |
+| FR-10 | Owner statement | None (planned) |
+| FR-11 | Owner plan | None (planned) |
 | CON-01..04 | Hardware, OS, Docker, IP history | Observation |
 
 ## 2. Missing real data (most important first)
@@ -85,14 +87,18 @@ All evidence below is the author's record of the system. Attach command output t
 
 11. Whether the decoy host is deployed; if so, its software, address, isolation and alert method.
 
+12. Lab hypervisor, network isolation, VM images and whether the T430 can run them alongside the services.
+
+13. RAID disks (count, size, connection), software used and which data each array holds.
+
 ## 3. Consistency check
 | Check | Result |
 |---|---|
-| Every FR maps to a use case | Yes, FR-01..09 to UC-01..09 |
+| Every FR maps to a use case | Yes, FR-01..11 to UC-01..11 |
 | Every use case has a description | Yes |
 | Use cases appear in activities and sequences | Yes (UC-02 and UC-03 share AD-02, SD-02) |
 | Classes support behaviour | Yes |
-| DFD processes match real functions | Yes, P1..P5; P6 is planned |
+| DFD processes match real functions | Yes, P1..P5; P6 to P8 are planned |
 | Fictional requirements | None added |
 | Unverified behaviour | Present in models, marked `[?]` or `[REAL DATA REQUIRED]` |
 
@@ -203,6 +209,56 @@ FILE: activity-diagrams/administrator-management.md
  [ Respond [?] ]---> (END)
 ```
 **Explanation:** design only; the response procedure is `[REAL DATA REQUIRED]`.
+
+## AD-08 - Practice lab session (UC-10) - Planned
+
+```text
+ (START)
+    |
+    v
+ [ Connect to server ]
+    |
+    v
+ [ Start lab VM ]
+    |
+    v
+ < Started? >--- no --->[ Check resources [?] ]---> (END)
+    | yes
+    v
+ [ Practise and record findings ]
+    |
+    v
+ [ Stop or reset VM ]
+    |
+    v
+ (END)
+```
+**Explanation:** design only.
+
+## AD-09 - Monitor RAID (UC-11) - Planned
+
+```text
+ (START)
+    |
+    v
+ [ Check array status ]
+    |
+    v
+ < Disk failed? >--- no ------------------------------> (END)
+    | yes
+    v
+ < RAID level? >--- 0 --->[ Data lost: recreate and restore from backup [?] ]---> (END)
+    | 1
+    v
+ [ Replace failed disk ]
+    |
+    v
+ [ Rebuild mirror ]
+    |
+    v
+ (END)
+```
+**Explanation:** only RAID 1 can be repaired without restoring data.
 
 
 FILE: activity-diagrams/immich-workflow.md
@@ -465,6 +521,36 @@ No `Backup` class is modelled: there is no evidence of a backup mechanism. Opera
 ```
 **Explanation:** Intruder is deliberately not a subclass of User, because it has no account or permissions.
 
+## D. Cybersecurity lab (planned)
+```text
++---------------+  hosts      +------------------+  uses        +----------------+
+| Server        | 1 -> 0..*   | LabVM            | 0..* -> 1    | LabNetwork     |
++---------------+             +------------------+              +----------------+
+| (see A)       |             | - image          |              | - isolation ?  |
++---------------+             | - status         |              +----------------+
+                              +------------------+
+                              | + start()        |
+                              | + stop()         |
+                              | + reset()        |
+                              +------------------+
+```
+**Explanation:** a virtual machine is modelled separately from Container. Design only.
+
+## E. RAID storage (planned)
+```text
++----------------+  built into   +------------------+  provides    +----------------+
+| Disk           | 2..* -> 1     | RAIDArray        | 1 -> 1       | Storage        |
++----------------+               +------------------+              +----------------+
+| - device ?     |               | - level (0 or 1) |              | (see B)        |
+| - capacity ?   |               | - status         |              +----------------+
++----------------+               +------------------+
+                                 | + create()       |
+                                 | + checkStatus()  |
+                                 | + replaceDisk()  |
+                                 +------------------+
+```
+**Explanation:** `replaceDisk()` applies to RAID 1 only.
+
 
 FILE: dfd/level-0.md
 
@@ -524,7 +610,7 @@ FILE: dfd/level-1.md
 [Tailscale network] <-- device registration -- (P5 Remote Access)
 (P5 Remote Access) <-- tunnelled traffic --> P1, P2, P3, P4
 ```
-**Explanation:** each process matches a real function. There is no separate "Storage Management" process because no distinct storage management activity is evidenced; storage appears as data stores. P5 carries the other processes' flows for remote clients. Drawing D1-D7 as separate stores is logical; their physical paths are mostly unknown.
+**Explanation:** each process matches a real function. No storage management activity is implemented today, so current storage appears only as data stores (planned RAID management is P8). P5 carries the other processes' flows for remote clients. Drawing D1-D7 as separate stores is logical; their physical paths are mostly unknown.
 
 ## P6 Intrusion Detection (planned)
 ```text
@@ -533,6 +619,20 @@ FILE: dfd/level-1.md
 [Administrator] <-- alerts, logs -- (P6 Intrusion Detection) <-- =D8 Decoy logs=
 ```
 **Explanation:** the decoy has no data flow to the real service data stores. P6 is not decomposed at level 2 until it is built.
+
+## P7 Cybersecurity Lab (planned)
+```text
+[Administrator] -- lab commands, test traffic --> (P7 Cybersecurity Lab) <--> =D9 VM images=
+[Administrator] <-- results --------------------- (P7 Cybersecurity Lab)
+```
+**Explanation:** the lab has no planned data flow to the real service data stores.
+
+## P8 Storage Management (planned)
+```text
+[Administrator] -- array commands --> (P8 RAID Management) <--> =D10 RAID arrays=
+[Administrator] <-- array status ---- (P8 RAID Management)
+```
+**Explanation:** once built, the arrays may hold D3, D4 and D5; the mapping is `[REAL DATA REQUIRED]`.
 
 
 FILE: dfd/level-2.md
@@ -624,7 +724,7 @@ FILE: requirements/SRS.md
 ### 1.1 Purpose
 Specify the requirements of the homelab on `t430-server`, as evidenced by its implementation.
 ### 1.2 Scope
-Server administration, application management, file management, media streaming, photo management and remote access. Intrusion detection with a decoy host (FR-08, FR-09) is planned, not implemented. Other cybersecurity experimentation is out of scope.
+Server administration, application management, file management, media streaming, photo management and remote access. Intrusion detection with a decoy host (FR-08, FR-09) is planned, not implemented. A virtual machine cybersecurity lab (FR-10) is also planned. Hypervisor and network isolation: `[REAL DATA REQUIRED]`.
 ### 1.3 Definitions
 | Term | Meaning |
 |---|---|
@@ -642,7 +742,7 @@ Server administration, application management, file management, media streaming,
 ### 2.1 Product Perspective
 A single self-hosted server on a home LAN (router 192.168.1.1) running third-party applications. The project integrates them; it does not develop them.
 ### 2.2 Product Functions
-FR-01 to FR-07 (current), FR-08 and FR-09 (planned).
+FR-01 to FR-07 (current), FR-08 to FR-11 (planned).
 ### 2.3 User Classes
 | Class | Description |
 |---|---|
@@ -656,6 +756,14 @@ See section 6.
 ### 2.6 Assumptions
 None. Unknowns are marked `[REAL DATA REQUIRED]`.
 
+### 2.7 Planned storage (RAID)
+| Level | Behaviour | Disk failure | Usable capacity (equal disks) |
+|---|---|---|---|
+| RAID 0 | Striping, for speed and capacity | All data lost | Sum of all disks |
+| RAID 1 | Mirroring, for redundancy | Survives while one disk works | One disk |
+
+RAID is not a backup: it does not protect against deletion, corruption or malware. Which data goes on each array: `[REAL DATA REQUIRED]`.
+
 ## 3. Functional Requirements
 | ID | Requirement | Source | Evidence | Priority | Status |
 |---|---|---|---|---|---|
@@ -668,6 +776,8 @@ None. Unknowns are marked `[REAL DATA REQUIRED]`.
 | FR-07 | The system shall provide remote access through Tailscale | Stated purpose, actual system | Tailscale v1.98.3 | [REAL DATA REQUIRED] | Deployed |
 | FR-08 | The system shall expose a decoy host that records intrusion attempts and raises an alert | Owner design plan | Design only | [REAL DATA REQUIRED] | Planned |
 | FR-09 | The Administrator shall be able to review alerts and logs | Owner design plan | Design only | [REAL DATA REQUIRED] | Planned |
+| FR-10 | The system shall host virtual machines for cybersecurity practice labs (for example VulnHub images) | Owner plan | None yet | [REAL DATA REQUIRED] | Planned |
+| FR-11 | The system shall provide RAID 0 and RAID 1 storage arrays that the Administrator can monitor | Owner plan | None yet | [REAL DATA REQUIRED] | Planned |
 
 ## 4. Non-Functional Requirements
 No measurable performance, security, availability or backup targets have been defined or measured.
@@ -748,7 +858,8 @@ FILE: requirements/requirements-analysis.md
 | Docker deployment | Constraint | CON-03 |
 | LAN addressing behind router | Constraint | CON-04 |
 | Decoy host and alerts | Plan in design model | FR-08, FR-09 (Planned) |
-| Other cybersecurity experimentation | Plan | Excluded |
+| Virtual machine practice lab | Plan | FR-10 (Planned) |
+| RAID 0 and RAID 1 | Plan | FR-11 (Planned) |
 
 ## Status definitions
 - **Implemented:** the component exists and was used for this function.
@@ -941,6 +1052,37 @@ Intruder              Decoy host               Log / alert store         Adminis
 ```
 **Explanation:** design only; the alert channel is `[REAL DATA REQUIRED]`.
 
+## SD-08 - Practice lab session (UC-10) - Planned
+
+```text
+Administrator          Server              Hypervisor [?]          Lab VM
+    |                    |                       |                    |
+    |-- connect -------->|                       |                    |
+    |-- start lab ------>|-- start VM ---------->|                    |
+    |                    |                       |-- boot ----------->|
+    |-- test traffic [?] ------------------------------------------->|
+    |<- responses ----------------------------------------------------|
+    |-- stop / reset --->|-- stop VM ----------->|                    |
+    |                    |                       |-- shut down ------>|
+```
+**Explanation:** design only; the access path to the VM is `[REAL DATA REQUIRED]`.
+
+## SD-09 - Create and check an array (UC-11) - Planned
+
+```text
+Administrator          Server shell           RAID software [?]         Disks
+    |                      |                         |                    |
+    |-- create array ----->|                         |                    |
+    |                      |-- build level 0 or 1 -->|                    |
+    |                      |                         |-- write layout --->|
+    |                      |<- array ready ----------|                    |
+    |-- check status ----->|                         |                    |
+    |                      |-- query --------------->|                    |
+    |                      |<- healthy / degraded ---|                    |
+    |<- status ------------|                         |                    |
+```
+**Explanation:** design only.
+
 
 FILE: sequence-diagrams/tailscale.md
 
@@ -979,6 +1121,8 @@ FILE: traceability/requirements-traceability.md
 | FR-07 | UC-07 | UC-07 | RemoteConnection, Network | AD-06 | SD-06 | P5 |
 | FR-08 (Planned) | UC-08 | UC-08 | Intruder, DecoyHost, Alert | AD-07 | SD-07 | P6 |
 | FR-09 (Planned) | UC-09 | UC-09 | Administrator, Alert | AD-07 | SD-07 | P6 |
+| FR-10 (Planned) | UC-10 | UC-10 | Administrator, Server, LabVM, LabNetwork | AD-08 | SD-08 | P7 |
+| FR-11 (Planned) | UC-11 | UC-11 | Administrator, Disk, RAIDArray, Storage | AD-09 | SD-09 | P8 |
 
 ## Constraints
 | ID | Reflected in |
@@ -1148,6 +1292,40 @@ Steps marked `[REAL DATA REQUIRED]` describe behaviour not yet verified on this 
 | Postconditions | Event is reviewed |
 | Source/Evidence | Owner design model (use case slide). No implementation evidence |
 
+## UC-10 - Practice on Vulnerable Lab VM (Planned)
+
+| Field | Description |
+|---|---|
+| Use Case ID | UC-10 |
+| Name | Practice on Vulnerable Lab VM (Planned) |
+| Primary Actor | Administrator |
+| Secondary Actors | Hypervisor [REAL DATA REQUIRED] |
+| Goal | Practise cybersecurity skills on intentionally vulnerable machines, such as VulnHub images |
+| Preconditions | Virtual machine host set up; lab image imported; lab network isolation [REAL DATA REQUIRED] |
+| Trigger | Administrator wants a practice session |
+| Main Success Scenario | 1. Administrator connects to the server<br>2. Starts a lab VM<br>3. Tests it from an attacking machine [REAL DATA REQUIRED]<br>4. Records findings<br>5. Shuts down or resets the VM |
+| Alternative Flows | Restore a snapshot and repeat [REAL DATA REQUIRED] |
+| Exception Flows | VM does not start, for example not enough memory [REAL DATA REQUIRED] |
+| Postconditions | Lab VM is stopped or reset |
+| Source/Evidence | Owner statement of the planned lab. No implementation evidence |
+
+## UC-11 - Manage RAID Storage (Planned)
+
+| Field | Description |
+|---|---|
+| Use Case ID | UC-11 |
+| Name | Manage RAID Storage (Planned) |
+| Primary Actor | Administrator |
+| Secondary Actors | RAID software [REAL DATA REQUIRED] |
+| Goal | Create and monitor a RAID 0 array and a RAID 1 array |
+| Preconditions | At least two disks for each array; data on them backed up, because creating an array erases it |
+| Trigger | Administrator sets up or checks storage |
+| Main Success Scenario | 1. Administrator connects over SSH<br>2. Selects the member disks<br>3. Creates the array<br>4. Creates a file system and mounts it<br>5. Checks array status |
+| Alternative Flows | RAID 1: replace a failed disk and rebuild |
+| Exception Flows | RAID 1: one disk fails, the array runs degraded. RAID 0: one disk fails, the whole array is lost |
+| Postconditions | Array is mounted and its status known |
+| Source/Evidence | Owner plan. No implementation evidence |
+
 
 FILE: use-cases/use-case-diagram.md
 
@@ -1177,6 +1355,10 @@ FILE: use-cases/use-case-diagram.md
                     +- (UC-07 Access Server Remotely) ------------------------------------ Tailscale
                     |                                                          |    |      network
                     |                                                          |    |
+                    |  (UC-10 Practice on Lab VM) <<planned>> ----------------------+
+                    |                                                          |    |
+                    |  (UC-11 Manage RAID Storage) <<planned>> ---------------------+
+                    |                                                          |    |
                     |  (UC-09 Review Alerts and Logs) <<planned>> ------------------+
                     |              ^                                           |
                     |              : triggers alert                            |
@@ -1193,9 +1375,8 @@ FILE: use-cases/use-case-diagram.md
 | Family Member | UC-04, UC-05, UC-06, UC-07 |
 | Tailscale network (secondary) | UC-07 |
 | Intruder (planned, hostile) | UC-08 |
-| Administrator (planned) | UC-09 |
+| Administrator (planned) | UC-09, UC-10, UC-11 |
 
 **Explanation:** the Administrator is a specialised Family Member. The one include exists because the CasaOS dashboard requires a sign-in. UC-07 is an alternative network path, not a mandatory step of the other use cases, so no include or extend is drawn for it. Remote access by users other than the Administrator is `[REAL DATA REQUIRED]`.
 
-**Planned part:** UC-08 and UC-09 come from the design model and are not yet implemented. "triggers alert" is a dependency, not include or extend.
-
+**Planned part:** UC-08 to UC-11 come from the owner's plans and are not yet implemented. "triggers alert" is a dependency, not include or extend.
