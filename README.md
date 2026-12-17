@@ -42,7 +42,7 @@ Requirements were recovered from the existing implementation (system inspection,
 ## Implementation status
 - **Deployed:** Debian, SSH, CasaOS, Docker, Nextcloud, Jellyfin, Immich (4 containers), Tailscale.
 - **Not yet verified:** end-to-end user workflows (upload, playback, photo backup, remote access to each service).
-- **Planned, not implemented:** decoy host with alerts (FR-08, FR-09), modelled and labelled Planned. Also a virtual machine practice lab for VulnHub-style images (FR-10), and RAID 0 / RAID 1 storage (FR-11).
+- **Planned, not implemented:** honeypot with alerts (FR-08, FR-09), modelled and labelled Planned. Also a virtual machine practice lab for VulnHub-style images (FR-10), and RAID 0 / RAID 1 storage (FR-11).
 
 ## Limitations
 - Items marked `[REAL DATA REQUIRED]` (in diagrams: `[?]`) are unknown or unverified.
@@ -56,7 +56,7 @@ FILE: REVIEW.md
 
 # Project Review
 
-## 1) Requirements evidence
+## 1. Requirements evidence
 All evidence below is the author's record of the system. Attach command output to strengthen it.
 
 | ID | Evidence | Strength |
@@ -73,7 +73,7 @@ All evidence below is the author's record of the system. Attach command output t
 | FR-11 | Owner plan | None (planned) |
 | CON-01..04 | Hardware, OS, Docker, IP history | Observation |
 
-## 2) Missing real data (most important first)
+## 2. Missing real data (most important first)
 1. Test results: sign in and upload/download in Nextcloud; play a video in Jellyfin; upload a photo in Immich; reach each service through Tailscale from outside the LAN.
 2. Symptom, cause and fix for TR-01 to TR-05.
 3. Priority of FR-01 to FR-07.
@@ -85,13 +85,13 @@ All evidence below is the author's record of the system. Attach command output t
 9. Screenshots and command output for `docs/evidence/`.
 10. Any measured non-functional targets (performance, security, backup).
 
-11. Whether the decoy host is deployed; if so, its software, address, isolation and alert method.
+11. Whether the honeypot is deployed; if so, its software, address, isolation and alert method.
 
 12. Lab hypervisor, network isolation, VM images and whether the T430 can run them alongside the services.
 
 13. RAID disks (count, size, connection), software used and which data each array holds.
 
-## 3) Consistency check
+## 3. Consistency check
 | Check | Result |
 |---|---|
 | Every FR maps to a use case | Yes, FR-01..11 to UC-01..11 |
@@ -102,7 +102,7 @@ All evidence below is the author's record of the system. Attach command output t
 | Fictional requirements | None added |
 | Unverified behaviour | Present in models, marked `[?]` or `[REAL DATA REQUIRED]` |
 
-## 4) Academic checklist
+## 4. Academic checklist
 "Present" means the artifact exists. Items with gaps still need the data in section 2.
 
 - [x] Requirements Gathering & Analysis
@@ -185,16 +185,16 @@ FILE: activity-diagrams/administrator-management.md
 ```
 **Explanation:** sign-in is checked by `casaos-user-service` before any application can be managed.
 
-## AD-07 - Decoy alert handling (UC-08, UC-09) - Planned
+## AD-07 - Honeypot alert handling (UC-08, UC-09) - Planned
 
 ```text
  (START)
     |
     v
- [ Intruder connects to decoy ]
+ [ Intruder connects to honeypot ]
     |
     v
- [ Decoy logs attempt ]
+ [ Honeypot logs attempt ]
     |
     v
  [ Raise alert ]
@@ -409,7 +409,7 @@ FILE: class-diagram/class-diagram.md
 
 Logical model of the system. Classes are concepts, not containers. `?` = `[REAL DATA REQUIRED]`.
 
-## A) Actors, server and network
+## A. Actors, server and network
 ```text
 +----------------------+
 | User                 |
@@ -445,7 +445,7 @@ Logical model of the system. Classes are concepts, not containers. `?` = `[REAL 
 ```
 **Explanation:** `^` is generalisation (inheritance); arrows are associations.
 
-## B) Services and data
+## B. Services and data
 ```text
                          +----------------------+
                          | Server (see A)       |
@@ -509,10 +509,10 @@ Logical model of the system. Classes are concepts, not containers. `?` = `[REAL 
 
 No `Backup` class is modelled: there is no evidence of a backup mechanism. Operations are logical behaviour, not source code written for this project.
 
-## C) Intrusion detection (planned)
+## C. Intrusion detection (planned)
 ```text
 +----------------+  probes   +----------------+  creates   +----------------+  reviewed by  +----------------+
-| Intruder       | 0..* -> 1 | DecoyHost      | 1 -> 0..*  | Alert          | 0..* -> 1     | Administrator  |
+| Intruder       | 0..* -> 1 | Honeypot       | 1 -> 0..*  | Alert          | 0..* -> 1     | Administrator  |
 +----------------+           +----------------+            +----------------+               +----------------+
 | - sourceIP     |           | - address ?    |            | - time         |               | (see A)        |
 +----------------+           +----------------+            | - details      |               +----------------+
@@ -521,7 +521,7 @@ No `Backup` class is modelled: there is no evidence of a backup mechanism. Opera
 ```
 **Explanation:** Intruder is deliberately not a subclass of User, because it has no account or permissions.
 
-## D) Cybersecurity lab [planned]
+## D. Cybersecurity lab (planned)
 ```text
 +---------------+  hosts      +------------------+  uses        +----------------+
 | Server        | 1 -> 0..*   | LabVM            | 0..* -> 1    | LabNetwork     |
@@ -536,7 +536,7 @@ No `Backup` class is modelled: there is no evidence of a backup mechanism. Opera
 ```
 **Explanation:** a virtual machine is modelled separately from Container. Design only.
 
-## E)Redundant Array of Independent Disks(RAID storage) [planned]
+## E. RAID storage (planned)
 ```text
 +----------------+  built into   +------------------+  provides    +----------------+
 | Disk           | 2..* -> 1     | RAIDArray        | 1 -> 1       | Storage        |
@@ -576,7 +576,7 @@ FILE: dfd/level-0.md
 [Intruder] -- probe traffic --> (0 HOMELAB SYSTEM) -- fake response --> [Intruder]
 (0 HOMELAB SYSTEM) -- alerts --> [Administrator]
 ```
-**Explanation:** applies once the decoy host exists.
+**Explanation:** applies once the honeypot exists.
 
 
 FILE: dfd/level-1.md
@@ -614,11 +614,11 @@ FILE: dfd/level-1.md
 
 ## P6 Intrusion Detection (planned)
 ```text
-[Intruder] -- probe --------------> (P6 Intrusion Detection) --> =D8 Decoy logs=
+[Intruder] -- probe --------------> (P6 Intrusion Detection) --> =D8 Honeypot logs=
 [Intruder] <-- fake response ------ (P6 Intrusion Detection)
-[Administrator] <-- alerts, logs -- (P6 Intrusion Detection) <-- =D8 Decoy logs=
+[Administrator] <-- alerts, logs -- (P6 Intrusion Detection) <-- =D8 Honeypot logs=
 ```
-**Explanation:** the decoy has no data flow to the real service data stores. P6 is not decomposed at level 2 until it is built.
+**Explanation:** the honeypot has no data flow to the real service data stores. P6 is not decomposed at level 2 until it is built.
 
 ## P7 Cybersecurity Lab (planned)
 ```text
@@ -724,7 +724,7 @@ FILE: requirements/SRS.md
 ### 1.1 Purpose
 Specify the requirements of the homelab on `t430-server`, as evidenced by its implementation.
 ### 1.2 Scope
-Server administration, application management, file management, media streaming, photo management and remote access. Intrusion detection with a decoy host (FR-08, FR-09) is planned, not implemented. A virtual machine cybersecurity lab (FR-10) is also planned. Hypervisor and network isolation: `[REAL DATA REQUIRED]`.
+Server administration, application management, file management, media streaming, photo management and remote access. Intrusion detection with a honeypot (FR-08, FR-09) is planned, not implemented. A virtual machine cybersecurity lab (FR-10) is also planned. Hypervisor and network isolation: `[REAL DATA REQUIRED]`.
 ### 1.3 Definitions
 | Term | Meaning |
 |---|---|
@@ -747,7 +747,7 @@ FR-01 to FR-07 (current), FR-08 to FR-11 (planned).
 | Class | Description |
 |---|---|
 | Administrator | `mbii` (Linux), `MBII` (CasaOS) |
-| Intruder | Unauthorised party probing the decoy host (planned) |
+| Intruder | Unauthorised party probing the honeypot (planned) |
 | Family Member | Uses Nextcloud, Jellyfin, Immich. Which family members use each service today: `[REAL DATA REQUIRED]` |
 ### 2.4 Operating Environment
 HP T430, 4 GB RAM, Debian 13 headless, Docker, CasaOS.
@@ -774,12 +774,12 @@ RAID is not a backup: it does not protect against deletion, corruption or malwar
 | FR-05 | The system shall provide media streaming through Jellyfin | Stated purpose, actual system | `linuxserver/jellyfin` | [REAL DATA REQUIRED] | Deployed |
 | FR-06 | The system shall provide photo management through Immich | Stated purpose, actual system | Immich v2.7.2 and its 4 containers | [REAL DATA REQUIRED] | Deployed |
 | FR-07 | The system shall provide remote access through Tailscale | Stated purpose, actual system | Tailscale v1.98.3 | [REAL DATA REQUIRED] | Deployed |
-| FR-08 | The system shall expose a decoy host that records intrusion attempts and raises an alert | Owner design plan | Design only | [REAL DATA REQUIRED] | Planned |
+| FR-08 | The system shall expose a honeypot that records intrusion attempts and raises an alert | Owner design plan | Design only | [REAL DATA REQUIRED] | Planned |
 | FR-09 | The Administrator shall be able to review alerts and logs | Owner design plan | Design only | [REAL DATA REQUIRED] | Planned |
 | FR-10 | The system shall host virtual machines for cybersecurity practice labs (for example VulnHub images) | Owner plan | None yet | [REAL DATA REQUIRED] | Planned |
 | FR-11 | The system shall provide RAID 0 and RAID 1 storage arrays that the Administrator can monitor | Owner plan | None yet | [REAL DATA REQUIRED] | Planned |
 
-## 4) Non-Functional Requirements
+## 4. Non-Functional Requirements
 No measurable performance, security, availability or backup targets have been defined or measured.
 
 | Attribute | Target |
@@ -791,7 +791,7 @@ No measurable performance, security, availability or backup targets have been de
 
 Known limits on quality are listed as constraints in section 6.
 
-## 5) External Interface Requirements
+## 5. External Interface Requirements
 | Interface | Detail |
 |---|---|
 | SSH | Command line; port and authentication method `[REAL DATA REQUIRED]` |
@@ -802,7 +802,7 @@ Known limits on quality are listed as constraints in section 6.
 | Tailscale | Client devices `[REAL DATA REQUIRED]` |
 | Hardware/network | LAN `192.168.1.5`, router `192.168.1.1` |
 
-## 6) System Constraints
+## 6. System Constraints
 | ID | Constraint | Source |
 |---|---|---|
 | CON-01 | Runs on an HP T430 with 4 GB RAM, shared by all services | Hardware |
@@ -857,7 +857,7 @@ FILE: requirements/requirements-analysis.md
 | Debian 13 headless | Constraint | CON-02 |
 | Docker deployment | Constraint | CON-03 |
 | LAN addressing behind router | Constraint | CON-04 |
-| Decoy host and alerts | Plan in design model | FR-08, FR-09 (Planned) |
+| Honeypot and alerts | Plan in design model | FR-08, FR-09 (Planned) |
 | Virtual machine practice lab | Plan | FR-10 (Planned) |
 | RAID 0 and RAID 1 | Plan | FR-11 (Planned) |
 
@@ -1041,7 +1041,7 @@ Administrator        CasaOS web        casaos-user-service      user.db         
 ## SD-07 - Intrusion alert (UC-08, UC-09) - Planned
 
 ```text
-Intruder              Decoy host               Log / alert store         Administrator
+Intruder              Honeypot                 Log / alert store         Administrator
     |                      |                           |                        |
     |-- probe ------------>|                           |                        |
     |<- fake response -----|                           |                        |
@@ -1119,7 +1119,7 @@ FILE: traceability/requirements-traceability.md
 | FR-05 | UC-05 | UC-05 | User, Service, Container, MediaLibrary, Storage | AD-04 | SD-04 | P3 |
 | FR-06 | UC-06 | UC-06 | User, Service, Container, Database, PhotoLibrary, Storage | AD-05 | SD-05 | P4 |
 | FR-07 | UC-07 | UC-07 | RemoteConnection, Network | AD-06 | SD-06 | P5 |
-| FR-08 (Planned) | UC-08 | UC-08 | Intruder, DecoyHost, Alert | AD-07 | SD-07 | P6 |
+| FR-08 (Planned) | UC-08 | UC-08 | Intruder, Honeypot, Alert | AD-07 | SD-07 | P6 |
 | FR-09 (Planned) | UC-09 | UC-09 | Administrator, Alert | AD-07 | SD-07 | P6 |
 | FR-10 (Planned) | UC-10 | UC-10 | Administrator, Server, LabVM, LabNetwork | AD-08 | SD-08 | P7 |
 | FR-11 (Planned) | UC-11 | UC-11 | Administrator, Disk, RAIDArray, Storage | AD-09 | SD-09 | P8 |
@@ -1258,18 +1258,18 @@ Steps marked `[REAL DATA REQUIRED]` describe behaviour not yet verified on this 
 | Postconditions | Remote session established |
 | Source/Evidence | Tailscale v1.98.3; tested remote services [REAL DATA REQUIRED] |
 
-## UC-08 - Probe Decoy Host (Planned)
+## UC-08 - Probe Honeypot (Planned)
 
 | Field | Description |
 |---|---|
 | Use Case ID | UC-08 |
-| Name | Probe Decoy Host (Planned) |
+| Name | Probe Honeypot (Planned) |
 | Primary Actor | Intruder |
 | Secondary Actors | None |
 | Goal | (Intruder) find a weak target; (system) detect the attempt |
-| Preconditions | Decoy host deployed and isolated from real services [REAL DATA REQUIRED] |
-| Trigger | A connection reaches the decoy |
-| Main Success Scenario | 1. Intruder scans or connects to the decoy<br>2. Decoy responds as a fake target<br>3. Decoy logs the attempt<br>4. An alert is raised |
+| Preconditions | Honeypot deployed and isolated from real services [REAL DATA REQUIRED] |
+| Trigger | A connection reaches the honeypot |
+| Main Success Scenario | 1. Intruder scans or connects to the honeypot<br>2. Honeypot responds as a fake target<br>3. Honeypot logs the attempt<br>4. An alert is raised |
 | Alternative Flows | [REAL DATA REQUIRED] |
 | Exception Flows | [REAL DATA REQUIRED] |
 | Postconditions | The attempt is recorded |
@@ -1309,7 +1309,7 @@ Steps marked `[REAL DATA REQUIRED]` describe behaviour not yet verified on this 
 | Postconditions | Lab VM is stopped or reset |
 | Source/Evidence | Owner statement of the planned lab. No implementation evidence |
 
-## UC-11 - Redundant Array of Independent Disks(RAIDStorage) (Planned)
+## UC-11 - Manage RAID Storage (Planned)
 
 | Field | Description |
 |---|---|
@@ -1363,7 +1363,7 @@ FILE: use-cases/use-case-diagram.md
                     |              ^                                           |
                     |              : triggers alert                            |
                     |              :                                           |            O
-                    |  (UC-08 Probe Decoy Host) <<planned>> ------------------------------ /|\
+                    |  (UC-08 Probe Honeypot) <<planned>> -------------------------------- /|\
                     |                                                          |           / \
                     +----------------------------------------------------------+        Intruder
 ```
